@@ -10,7 +10,8 @@ let partnerCreditAccountId = ""
 let nonPartnerCreditAccountId = ""
 let depositAccountId = ""
 let anotherDepositAccountId = ""
-let plaidCounterpartyId = ""
+let partnerCounterpartyId = ""
+let nonPartnerCounterpartyId = ""
 
 describe("Init Repayments Related Resources", () => {
     test("init resources", async () => {
@@ -19,7 +20,8 @@ describe("Init Repayments Related Resources", () => {
         nonPartnerCreditAccountId = res.nonPartnerCreditAccountId
         depositAccountId = res.depositAccountId
         anotherDepositAccountId = res.anotherDepositAccountId
-        plaidCounterpartyId = res.plaidCounterpartyId
+        partnerCounterpartyId = res.partnerCounterpartyId
+        nonPartnerCounterpartyId = res.nonPartnerCounterpartyId
 
     }, 180000)
 })
@@ -109,7 +111,7 @@ describe("Create ACHRepayment", () => {
                 "counterparty": {
                     "data": {
                         "type": "depositAccount",
-                        "id": plaidCounterpartyId
+                        "id": nonPartnerCounterpartyId
                     }
                 },
                 "creditAccount": {
@@ -138,7 +140,7 @@ describe("Create CapitalPartnerACHRepayment", () => {
                 "counterparty": {
                     "data": {
                         "type": "depositAccount",
-                        "id": plaidCounterpartyId
+                        "id": partnerCounterpartyId
                     }
                 },
                 "creditAccount": {

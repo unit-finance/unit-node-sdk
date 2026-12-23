@@ -1,5 +1,5 @@
 import { createFullName, createAddress, createPhone, createOfficer, createBusinessContact, createBeneficialOwner } from "../helpers"
-import { CreateBusinessApplicationRequest, CreateBusinessCreditCardRequest, CreateCardPurchaseSimulation, CreateCounterpartyRequest, CreateCreditAccountRequest, CreateDepositAccountRequest, CreateIndividualApplicationRequest, Unit, VerifyDocumentRequest } from "../unit"
+import { Account, CreateBusinessApplicationRequest, CreateBusinessCreditCardRequest, CreateCardPurchaseSimulation, CreateCounterpartyRequest, CreateCreditAccountRequest, CreateDepositAccountRequest, CreateIndividualApplicationRequest, Unit, VerifyDocumentRequest } from "../unit"
 
 export function createIndividualApplication(unit: Unit) {
     const createIndividualApplication: CreateIndividualApplicationRequest = {
@@ -184,8 +184,7 @@ export async function createCounterparty(unit: Unit) {
     return (await unit.counterparties.create(req)).data.id
 }
 
-export async function createPlaidCounterparty(unit: Unit) {
-    const customerId = await createIndividualCustomer(unit)
+export async function createPlaidCounterparty(unit: Unit, customerId: string) {
     if(!process.env.TEST_COUNTERPARTY_PLAID_TOKEN) throw new Error("TEST_COUNTERPARTY_PLAID_TOKEN is not specifed in the environment")
 
     const req: CreateCounterpartyRequest = {
@@ -208,12 +207,19 @@ export async function createPlaidCounterparty(unit: Unit) {
     return (await unit.counterparties.create(req)).data.id
 }
 
+function getCustomerId(account: Account): string {
+    const customerId = "customer" in account.relationships ? account.relationships.customer?.data.id : undefined
+    if(!customerId) throw new Error(`Account ${account.id} has no customer relationship`)
+    return customerId
+}
+
 export async function initRepaymentRelatedRelationships(unit: Unit) {
     let partnerCreditAccountId = ""
     let nonPartnerCreditAccountId = ""
     let depositAccountId = ""
     let anotherDepositAccountId = ""
-    let plaidCounterpartyId = ""
+    let partnerCounterpartyId = ""
+    let nonPartnerCounterpartyId = ""
 
     const simulateCardPurchase = async (creditAccountId: string) => {
         const createCardReq: CreateBusinessCreditCardRequest = {
@@ -282,14 +288,18 @@ export async function initRepaymentRelatedRelationships(unit: Unit) {
         await unit.simulations.createCardPurchase(purchaseReq)
     }
 
-    partnerCreditAccountId = (await createCreditAccount(unit)).data.id
-    nonPartnerCreditAccountId = (await createCreditAccount(unit, "credit_terms_choice")).data.id
+    const partnerCreditAccount = (await createCreditAccount(unit)).data
+    const nonPartnerCreditAccount = (await createCreditAccount(unit, "credit_terms_choice")).data
+    partnerCreditAccountId = partnerCreditAccount.id
+    nonPartnerCreditAccountId = nonPartnerCreditAccount.id
     depositAccountId = (await createIndividualAccount(unit)).data.id
     anotherDepositAccountId = (await createIndividualAccount(unit)).data.id
-    plaidCounterpartyId = (await createPlaidCounterparty(unit))
+    // An ACH repayment's counterparty must belong to the same customer as its credit account
+    partnerCounterpartyId = await createPlaidCounterparty(unit, getCustomerId(partnerCreditAccount))
+    nonPartnerCounterpartyId = await createPlaidCounterparty(unit, getCustomerId(nonPartnerCreditAccount))
 
     await simulateCardPurchase(partnerCreditAccountId)
     await simulateCardPurchase(nonPartnerCreditAccountId)
 
-    return { partnerCreditAccountId, nonPartnerCreditAccountId, depositAccountId, anotherDepositAccountId, plaidCounterpartyId }
+    return { partnerCreditAccountId, nonPartnerCreditAccountId, depositAccountId, anotherDepositAccountId, partnerCounterpartyId, nonPartnerCounterpartyId }
 }

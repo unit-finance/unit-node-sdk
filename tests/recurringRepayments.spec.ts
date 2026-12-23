@@ -25,7 +25,7 @@ describe("Create RecurringAchRepayment", () => {
                 "counterparty": {
                     "data": {
                         "type": "counterparty",
-                        "id": data.plaidCounterpartyId
+                        "id": data.nonPartnerCounterpartyId
                     }
                 },
                 creditAccount: {
@@ -90,7 +90,7 @@ describe("Create CapitalPartnerRecurringAchRepayment", () => {
                 "counterparty": {
                     "data": {
                         "type": "counterparty",
-                        "id": data.plaidCounterpartyId
+                        "id": data.partnerCounterpartyId
                     }
                 },
                 creditAccount: {

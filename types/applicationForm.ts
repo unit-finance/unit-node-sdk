@@ -46,6 +46,10 @@ export interface CreateApplicationForm {
          *    Optional. Override disclosure and redirect URLs that were defined in the application form settings.
          */
         settingsOverride?: ApplicationFormSettingsOverride
+        /**
+         * See [Idempotency](https://docs.unit.co/#intro-idempotency).
+         */
+        idempotencyKey: string
     }
     relationships?: {
         /**

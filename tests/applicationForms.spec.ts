@@ -29,7 +29,9 @@ describe("ApplicationForms", () => {
     test("Create Application Form", async () => {
       const req: CreateApplicationForm = {
         type: "applicationForm",
-        attributes: {},
+        attributes: {
+            idempotencyKey: Math.random().toString(36).substring(7),
+        },
         relationships: {}
       }
       const res = await unit.applicationForms.create(req)

@@ -20,10 +20,11 @@ describe("ApplicationForms", () => {
     })
     
     test("Get ApplicationForm", async () => {
-        appFormsIds.forEach(async id => {
+        for (const id of appFormsIds.slice(0, 5)) {
             const res = await unit.applicationForms.get(id)
-            expect(res.data.type == "applicationForm")
-        })
+            expect(res.data.id).toBe(id)
+            expect(["applicationForm", "applicationFormV2"]).toContain(res.data.type)
+        }
     })
 
     test("Create Application Form", async () => {
